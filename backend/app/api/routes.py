@@ -277,9 +277,12 @@ def agent_stop():
 
 @router.get("/agent/status")
 def agent_status():
-    from app.agent.orchestrator import get_agent_status
+    from app.agent.orchestrator import STATUS_IDLE, get_agent_status
 
-    return get_agent_status(_redis_client())
+    try:
+        return get_agent_status(_redis_client())
+    except redis.RedisError:
+        return {"status": STATUS_IDLE, "detail": "Redis недоступен", "updated_at": ""}
 
 
 # --- Google Calendar ---
