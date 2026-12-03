@@ -46,6 +46,9 @@ class Settings(BaseSettings):
 
     city_priority: str = "Самара"
 
+    # Прототипный режим: демо-коллекторы вместо внешних API (оценка без внешних вызовов)
+    prototype_mode: bool = False
+
     search_keywords: list[str] = [
         "junior аналитик",
         "аналитик данных",

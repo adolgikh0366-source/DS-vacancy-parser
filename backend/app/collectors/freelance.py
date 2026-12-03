@@ -8,6 +8,7 @@ import logging
 import re
 
 from app.collectors.base import BaseCollector, PoliteHTTPClient, RawOrder
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 

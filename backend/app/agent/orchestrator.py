@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.collectors.base import BaseCollector, RawOrder, RawVacancy
+from app.collectors.demo import DemoOrderCollector, DemoVacancyCollector
 from app.collectors.hh_ru import HHCollector
 from app.collectors.superjob import SuperJobCollector
 from app.collectors.freelance import all_order_collectors
@@ -22,7 +23,6 @@ from app.services.resume_selector import select_resume
 from app.services.scoring import score_vacancy
 
 logger = logging.getLogger(__name__)
-
 AGENT_STATUS_KEY = "agent:status"
 STATUS_RUNNING = "running"
 STATUS_IDLE = "idle"
@@ -136,9 +136,12 @@ def score_vacancy_record(db: Session, vacancy: Vacancy, candidate_skills: set[st
 
 def collect_vacancies(db: Session) -> list[Vacancy]:
     """Раздел 5.1: поиск вакансий каждые 4 часа."""
-    collectors: list[BaseCollector] = [HHCollector()]
-    if settings.superjob_api_key:
-        collectors.append(SuperJobCollector())
+    if settings.prototype_mode:
+        collectors: list[BaseCollector] = [DemoVacancyCollector()]
+    else:
+        collectors = [HHCollector()]
+        if settings.superjob_api_key:
+            collectors.append(SuperJobCollector())
 
     new_vacancies: list[Vacancy] = []
     for collector in collectors:
@@ -158,8 +161,11 @@ def collect_vacancies(db: Session) -> list[Vacancy]:
 
 def collect_freelance(db: Session) -> list[FreelanceOrder]:
     """Раздел 5.2: поиск фриланс-заказов каждые 2 часа."""
+    collectors: list[BaseCollector] = (
+        [DemoOrderCollector()] if settings.prototype_mode else all_order_collectors()
+    )
     new_orders: list[FreelanceOrder] = []
-    for collector in all_order_collectors():
+    for collector in collectors:
         try:
             raw_orders: list[RawOrder] = collector.fetch_orders()  # type: ignore[assignment]
         except Exception as exc:  # noqa: BLE001
